@@ -1,0 +1,24 @@
+# ==================================================
+# Strict Ignore Rules (Requested by User)
+# ==================================================
+# Ignore everything in this folder
+/*
+
+# Allow essential files and src
+!/.gitignore
+!/package.json
+!/package-lock.json
+!/angular.json
+!/tsconfig.json
+!/tsconfig.app.json
+!/tsconfig.spec.json
+!/tailwind.config.js
+!/eslint.config.js
+!/eslint.config.minimal.js
+!/postcss.config.js
+!/proxy.conf.json
+!/server.js
+
+# Allow source code and e2e tests
+!/src/
+!/e2e/

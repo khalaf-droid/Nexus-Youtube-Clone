@@ -1,0 +1,227 @@
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-textPrimary">Content Reports</h1>
+      <p class="text-textSecondary mt-1">Review and resolve user-submitted reports</p>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <div class="bg-warning/10 text-warning px-3 py-1.5 rounded text-sm font-medium">
+        {{ summary().pending }} Pending
+      </div>
+      <div class="bg-success/10 text-success px-3 py-1.5 rounded text-sm font-medium">
+        {{ summary().resolved }} Resolved
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="flex border-b border-divider">
+    <button 
+      (click)="setTab('video')"
+      [class.border-primary]="activeTab() === 'video'"
+      [class.text-primary]="activeTab() === 'video'"
+      [class.border-transparent]="activeTab() !== 'video'"
+      [class.text-textSecondary]="activeTab() !== 'video'"
+      class="px-6 py-3 border-b-2 font-medium transition-colors hover:text-textPrimary"
+    >
+      Video Reports
+    </button>
+    <button 
+      (click)="setTab('comment')"
+      [class.border-primary]="activeTab() === 'comment'"
+      [class.text-primary]="activeTab() === 'comment'"
+      [class.border-transparent]="activeTab() !== 'comment'"
+      [class.text-textSecondary]="activeTab() !== 'comment'"
+      class="px-6 py-3 border-b-2 font-medium transition-colors hover:text-textPrimary"
+    >
+      Comment Reports
+    </button>
+    <button 
+      (click)="setTab('channel')"
+      [class.border-primary]="activeTab() === 'channel'"
+      [class.text-primary]="activeTab() === 'channel'"
+      [class.border-transparent]="activeTab() !== 'channel'"
+      [class.text-textSecondary]="activeTab() !== 'channel'"
+      class="px-6 py-3 border-b-2 font-medium transition-colors hover:text-textPrimary"
+    >
+      Channel Reports
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex justify-end">
+    <select
+      [ngModel]="filterStatus()"
+      (ngModelChange)="filterStatus.set($event); onFilterChange()"
+      class="h-10 bg-background border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-accent"
+    >
+      <option value="all">All Statuses</option>
+      <option value="pending">Pending</option>
+      <option value="resolved">Resolved</option>
+      <option value="dismissed">Dismissed</option>
+    </select>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-surface border border-divider rounded-global overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-textPrimary">
+        <thead class="bg-divider/30 text-textSecondary text-xs uppercase font-semibold">
+          <tr>
+            <th class="px-6 py-4">Report Details</th>
+            <th class="px-6 py-4">Target Content</th>
+            <th class="px-6 py-4">Status</th>
+            <th class="px-6 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-divider">
+          @if (isLoading()) {
+            @for (i of [1,2,3,4,5]; track i) {
+              <tr class="animate-pulse">
+                <td class="px-6 py-4"><div class="h-10 w-48 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-12 w-48 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-6 w-20 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-8 w-24 bg-divider rounded ml-auto"></div></td>
+              </tr>
+            }
+          } @else if (reports().length === 0) {
+            <tr>
+              <td colspan="4" class="px-6 py-12 text-center text-textSecondary">
+                <span class="material-symbols-rounded text-4xl mb-2">done_all</span>
+                <p>No reports found matching your filters.</p>
+              </td>
+            </tr>
+          } @else {
+            @for (report of reports(); track report._id) {
+              <tr class="hover:bg-divider/20 transition-colors">
+                <td class="px-6 py-4 max-w-sm">
+                  <div class="space-y-1">
+                    <span class="inline-block px-2 py-0.5 bg-divider rounded text-xs font-semibold">{{ report.reason }}</span>
+                    <p class="text-sm line-clamp-2 mt-1">{{ report.description || 'No description provided.' }}</p>
+                    <p class="text-xs text-textSecondary flex items-center gap-1 mt-2">
+                      <span class="material-symbols-rounded text-[14px]">flag</span>
+                      Reported by @{{ report.reportedBy?.username }} on {{ report.createdAt | date:'mediumDate' }}
+                    </p>
+                  </div>
+                </td>
+                
+                <td class="px-6 py-4">
+                  @if (report.type === 'video' && report.reportedContent) {
+                    <div class="flex items-center gap-3">
+                      <img [src]="report.reportedContent.thumbnail?.url" class="w-16 h-10 object-cover rounded bg-black" />
+                      <div>
+                        <p class="font-medium text-xs line-clamp-1" [title]="report.reportedContent.title">{{ report.reportedContent.title }}</p>
+                        <p class="text-[10px] text-textSecondary mt-0.5">By @{{ report.reportedContent.owner?.username || 'Unknown' }}</p>
+                      </div>
+                    </div>
+                  } @else if (report.type === 'comment' && report.reportedContent) {
+                    <div class="text-xs">
+                      <p class="line-clamp-2 italic">"{{ report.reportedContent.content }}"</p>
+                      <p class="text-[10px] text-textSecondary mt-1">By @{{ report.reportedContent.owner?.username || 'Unknown' }}</p>
+                    </div>
+                  } @else if (report.type === 'channel' && report.reportedContent) {
+                    <div class="flex items-center gap-2">
+                      <img [src]="report.reportedContent.avatar || 'https://ui-avatars.com/api/?name=' + report.reportedContent.fullName" class="w-8 h-8 rounded-full object-cover" />
+                      <p class="font-medium text-sm">@{{ report.reportedContent.username }}</p>
+                    </div>
+                  } @else {
+                    <span class="text-xs text-textSecondary italic">Content no longer exists</span>
+                  }
+                </td>
+
+                <td class="px-6 py-4">
+                  @if (report.status === 'pending') {
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-warning/10 text-warning text-xs font-semibold">Pending</span>
+                  } @else if (report.status === 'resolved') {
+                    <div class="space-y-1">
+                      <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-success/10 text-success text-xs font-semibold">Resolved</span>
+                      <p class="text-[10px] text-textSecondary">by @{{ report.resolvedBy?.username }}</p>
+                    </div>
+                  } @else {
+                    <div class="space-y-1">
+                      <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-divider text-textSecondary text-xs font-semibold">Dismissed</span>
+                      <p class="text-[10px] text-textSecondary">by @{{ report.resolvedBy?.username }}</p>
+                    </div>
+                  }
+                </td>
+
+                <td class="px-6 py-4 text-right">
+                  @if (report.status === 'pending') {
+                    <div class="flex items-center justify-end gap-2 flex-wrap max-w-[200px] ml-auto">
+                      <button 
+                        (click)="resolveReport(report)"
+                        class="px-2 py-1 rounded text-xs font-medium border border-success text-success hover:bg-success/10 transition-colors w-full"
+                      >
+                        Resolve
+                      </button>
+                      <button 
+                        (click)="dismissReport(report)"
+                        class="px-2 py-1 rounded text-xs font-medium border border-divider hover:bg-divider transition-colors w-full"
+                      >
+                        Dismiss
+                      </button>
+                      
+                      @if (report.reportedContent) {
+                        <div class="w-full h-px bg-divider my-1"></div>
+                        @if (report.type !== 'channel') {
+                          <button 
+                            (click)="deleteTarget(report)"
+                            class="px-2 py-1 rounded text-xs font-medium border border-error text-error hover:bg-error hover:text-white transition-colors w-full"
+                          >
+                            Delete Content
+                          </button>
+                        }
+                        
+                        <button 
+                          (click)="banUser(report.reportedContent?.owner?._id || report.reportedContent?._id, report._id)"
+                          class="px-2 py-1 rounded text-[10px] font-medium text-error hover:underline w-full text-center mt-1"
+                        >
+                          Ban User
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    @if (report.adminNotes) {
+                      <div class="text-xs text-left bg-background p-2 rounded border border-divider max-w-[200px] ml-auto">
+                        <span class="font-semibold block mb-1">Notes:</span>
+                        {{ report.adminNotes }}
+                      </div>
+                    } @else {
+                      <span class="text-xs text-textSecondary">No notes</span>
+                    }
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages() > 1) {
+      <div class="border-t border-divider p-4 flex items-center justify-between">
+        <p class="text-sm text-textSecondary">
+          Page {{ currentPage() }} of {{ totalPages() }} ({{ totalCount() }} total)
+        </p>
+        <div class="flex gap-2">
+          <button
+            [disabled]="currentPage() === 1"
+            (click)="changePage(currentPage() - 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Prev
+          </button>
+          <button
+            [disabled]="currentPage() === totalPages()"
+            (click)="changePage(currentPage() + 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

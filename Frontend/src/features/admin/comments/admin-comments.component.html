@@ -1,0 +1,160 @@
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-textPrimary">Moderate Comments</h1>
+      <p class="text-textSecondary mt-1">Review, filter, and moderate user comments</p>
+    </div>
+    
+    @if (selectedComments().size > 0) {
+      <div class="flex items-center gap-4 bg-primary/10 px-4 py-2 rounded-global border border-primary/20">
+        <span class="text-sm font-semibold text-primary">{{ selectedComments().size }} selected</span>
+        <button 
+          (click)="bulkDelete()"
+          class="flex items-center gap-1 text-xs font-medium bg-error text-white px-3 py-1.5 rounded hover:bg-error/90 transition-colors"
+        >
+          <span class="material-symbols-rounded text-sm">delete</span> Delete All
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="bg-surface border border-divider rounded-global p-4 flex flex-col md:flex-row gap-4">
+    <div class="flex-1 relative">
+      <span class="material-symbols-rounded absolute left-3 top-1/2 -translate-y-1/2 text-textSecondary">search</span>
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
+        placeholder="Search comments by content..."
+        class="w-full h-10 bg-background border border-divider rounded-global pl-10 pr-4 text-sm text-textPrimary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+      />
+    </div>
+    <div class="flex gap-4">
+      <select
+        [ngModel]="filterVisibility()"
+        (ngModelChange)="filterVisibility.set($event); onFilterChange()"
+        class="h-10 bg-background border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-accent"
+      >
+        <option value="all">All Comments</option>
+        <option value="visible">Visible</option>
+        <option value="hidden">Hidden/Flagged</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-surface border border-divider rounded-global overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-textPrimary">
+        <thead class="bg-divider/30 text-textSecondary text-xs uppercase font-semibold">
+          <tr>
+            <th class="px-6 py-4 w-12">
+              <input type="checkbox" [checked]="isAllSelected()" (change)="toggleSelectAll()" class="rounded border-divider bg-background text-primary focus:ring-primary accent-primary" />
+            </th>
+            <th class="px-6 py-4">Comment</th>
+            <th class="px-6 py-4">Author</th>
+            <th class="px-6 py-4">Video</th>
+            <th class="px-6 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-divider">
+          @if (isLoading()) {
+            @for (i of [1,2,3,4,5]; track i) {
+              <tr class="animate-pulse">
+                <td class="px-6 py-4"><div class="h-4 w-4 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-10 w-48 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-10 w-32 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-10 w-32 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-8 w-24 bg-divider rounded ml-auto"></div></td>
+              </tr>
+            }
+          } @else if (comments().length === 0) {
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-textSecondary">
+                <span class="material-symbols-rounded text-4xl mb-2">comments_disabled</span>
+                <p>No comments found matching your filters.</p>
+              </td>
+            </tr>
+          } @else {
+            @for (comment of comments(); track comment._id) {
+              <tr class="hover:bg-divider/20 transition-colors" [class.bg-error/5]="comment.isHidden">
+                <td class="px-6 py-4">
+                  <input type="checkbox" [checked]="selectedComments().has(comment._id)" (change)="toggleSelect(comment._id)" class="rounded border-divider bg-background text-primary focus:ring-primary accent-primary" />
+                </td>
+                <td class="px-6 py-4 max-w-md">
+                  <p class="text-sm line-clamp-3" [class.text-textSecondary]="comment.isHidden" [class.line-through]="comment.isHidden">
+                    {{ comment.content }}
+                  </p>
+                  <p class="text-xs text-textSecondary mt-1">{{ comment.createdAt | date:'medium' }}</p>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-2">
+                    <img [src]="comment.owner?.avatar || 'https://ui-avatars.com/api/?name=' + comment.owner?.fullName" class="w-8 h-8 rounded-full object-cover" />
+                    <div>
+                      <p class="font-medium text-xs">{{ comment.owner?.username }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  @if (comment.video) {
+                    <div class="flex items-center gap-2">
+                      <img [src]="comment.video?.thumbnail?.url" class="w-12 h-8 object-cover rounded" />
+                      <p class="text-xs line-clamp-2" [title]="comment.video?.title">{{ comment.video?.title }}</p>
+                    </div>
+                  } @else {
+                    <span class="text-xs text-textSecondary">Deleted Video</span>
+                  }
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <button 
+                      (click)="toggleVisibility(comment)"
+                      class="px-3 py-1.5 rounded text-xs font-medium border border-divider hover:bg-divider transition-colors"
+                      [class.text-warning]="!comment.isHidden"
+                      [class.text-success]="comment.isHidden"
+                    >
+                      {{ comment.isHidden ? 'Approve' : 'Hide' }}
+                    </button>
+                    <button 
+                      (click)="deleteComment(comment)"
+                      class="p-1.5 rounded text-error hover:bg-error/10 transition-colors"
+                      title="Delete Permanently"
+                    >
+                      <span class="material-symbols-rounded text-[20px]">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages() > 1) {
+      <div class="border-t border-divider p-4 flex items-center justify-between">
+        <p class="text-sm text-textSecondary">
+          Page {{ currentPage() }} of {{ totalPages() }} ({{ totalCount() }} total)
+        </p>
+        <div class="flex gap-2">
+          <button
+            [disabled]="currentPage() === 1"
+            (click)="changePage(currentPage() - 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Prev
+          </button>
+          <button
+            [disabled]="currentPage() === totalPages()"
+            (click)="changePage(currentPage() + 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

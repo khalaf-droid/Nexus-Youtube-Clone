@@ -1,0 +1,57 @@
+<!-- Top Header -->
+<header class="fixed top-0 left-0 right-0 h-16 bg-surface border-b border-divider z-50 flex items-center justify-between px-4">
+  <div class="flex items-center gap-4">
+    <button
+      (click)="toggleSidebar()"
+      class="p-2 rounded-full hover:bg-divider transition-colors"
+      aria-label="Toggle Sidebar"
+    >
+      <span class="material-symbols-rounded">menu</span>
+    </button>
+    <a routerLink="/" class="flex items-center gap-1 group">
+      <div class="w-8 h-8 bg-primary rounded-global flex items-center justify-center text-black">
+        <span class="material-symbols-rounded" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+      </div>
+      <span class="text-xl font-bold tracking-tight text-textPrimary group-hover:text-primary transition-colors">
+        Nexus <span class="text-primary text-sm font-semibold uppercase tracking-wider ml-1">Admin</span>
+      </span>
+    </a>
+  </div>
+  
+  <!-- Right actions can go here (profile, theme toggle, etc) -->
+  <div class="flex items-center gap-4">
+    <a routerLink="/" class="text-sm text-textSecondary hover:text-accent font-medium">Exit Admin</a>
+  </div>
+</header>
+
+<!-- Main Container -->
+<div class="pt-16 flex h-screen overflow-hidden bg-background">
+  <!-- Sidebar -->
+  <aside
+    class="bg-surface border-r border-divider transition-all duration-300 flex-shrink-0 flex flex-col h-full overflow-y-auto"
+    [class.w-64]="isSidebarOpen()"
+    [class.w-0]="!isSidebarOpen()"
+    [class.opacity-0]="!isSidebarOpen()"
+  >
+    <nav class="p-4 space-y-1">
+      @for (link of adminLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          [routerLinkActive]="'bg-primary/10 text-primary font-semibold border-r-4 border-primary'"
+          [routerLinkActiveOptions]="{ exact: link.exact || false }"
+          class="flex items-center gap-4 px-4 py-3 rounded-global text-textPrimary hover:bg-divider transition-colors border-r-4 border-transparent"
+        >
+          <span class="material-symbols-rounded">{{ link.icon }}</span>
+          <span class="text-sm">{{ link.label }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 overflow-y-auto p-6 lg:p-8 relative">
+    <div class="max-w-7xl mx-auto w-full pb-20">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

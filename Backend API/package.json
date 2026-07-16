@@ -1,0 +1,75 @@
+{
+  "name": "youtube-clone-api",
+  "version": "1.0.0",
+  "description": "A production-ready RESTful API that simulates the backend architecture of large-scale video sharing platforms like YouTube using Node.js, Express.js, MongoDB, JWT Authentication, and Cloudinary.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "echo \"No tests specified\" && exit 0",
+    "seed": "node src/seed/index.js",
+    "seed:clear": "node src/seed/clear.js",
+    "seed:users": "node src/seed/users.seed.js",
+    "seed:channels": "node src/seed/channels.seed.js",
+    "seed:videos": "node src/seed/videos.seed.js",
+    "seed:comments": "node src/seed/comments.seed.js",
+    "seed:likes": "node src/seed/likes.seed.js",
+    "seed:subscriptions": "node src/seed/subscriptions.seed.js",
+    "seed:playlists": "node src/seed/playlists.seed.js",
+    "seed:notifications": "node src/seed/notifications.seed.js",
+    "seed:analytics": "node src/seed/analytics.seed.js",
+    "seed:all": "node src/seed/index.js"
+  },
+  "keywords": [
+    "youtube-clone",
+    "youtube-api",
+    "nodejs",
+    "expressjs",
+    "mongodb",
+    "mongoose",
+    "jwt",
+    "cloudinary",
+    "rest-api",
+    "backend",
+    "video-sharing",
+    "authentication",
+    "production-ready"
+  ],
+  "author": "Khalaf Hussein",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khalaf-droid/Youtube-Clone.git"
+  },
+  "bugs": {
+    "url": "https://github.com/khalaf-droid/Youtube-Clone/issues"
+  },
+  "homepage": "https://github.com/khalaf-droid/Youtube-Clone#readme",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@testsprite/testsprite-cli": "^0.2.0",
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.10.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.5.2",
+    "google-auth-library": "^10.9.0",
+    "helmet": "^8.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.15.0",
+    "mongoose-aggregate-paginate-v2": "^1.1.4",
+    "morgan": "^1.11.0",
+    "multer": "^1.4.5-lts.2",
+    "nodemailer": "^9.0.3",
+    "nodemon": "^3.1.14",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.5.0"
+  }
+}

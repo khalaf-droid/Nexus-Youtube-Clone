@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Nexus Gold — Light Mode (DESIGN_FREEZE.md §2.1) */
+    --color-background: #F9F9F9;
+    --color-on-background: #0F0F0F;
+    --color-surface: #FFFFFF;
+    --color-surface-dim: #F3F3F3;
+    --color-surface-bright: #FFFFFF;
+    --color-surface-container-lowest: #FFFFFF;
+    --color-surface-container-low: #F9F9F9;
+    --color-surface-container: #F5F5F5;
+    --color-surface-container-high: #EEEEEE;
+    --color-surface-container-highest: #E8E8E8;
+    --color-surface-variant: #E5E5E5;
+    --color-on-surface: #0F0F0F;
+    --color-on-surface-variant: #606060;
+    --color-divider: #E5E5E5;
+    --color-primary: #FFCC00;
+    --color-on-primary: #000000;
+    --color-accent: #3EA6FF;
+    --color-on-accent: #000000;
+    --color-success: #2BA640;
+    --color-error: #FF4C4C;
+    --color-warning: #FFA726;
+    --color-info: #29B6F6;
+  }
+
+  .dark {
+    /* Nexus Gold — Dark Mode (DESIGN_FREEZE.md §2.1) */
+    --color-background: #0F0F0F;
+    --color-on-background: #FFFFFF;
+    --color-surface: #1A1A1A;
+    --color-surface-dim: #131313;
+    --color-surface-bright: #1F1F1F;
+    --color-surface-container-lowest: #0F0F0F;
+    --color-surface-container-low: #131313;
+    --color-surface-container: #1A1A1A;
+    --color-surface-container-high: #222222;
+    --color-surface-container-highest: #2A2A2A;
+    --color-surface-variant: #2A2A2A;
+    --color-on-surface: #FFFFFF;
+    --color-on-surface-variant: #AAAAAA;
+    --color-divider: #333333;
+    --color-primary: #FFCC00;
+    --color-on-primary: #000000;
+    --color-accent: #3EA6FF;
+    --color-on-accent: #000000;
+    --color-success: #2BA640;
+    --color-error: #FF4C4C;
+    --color-warning: #FFA726;
+    --color-info: #29B6F6;
+  }
+
+  body {
+    @apply bg-background text-on-background antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+}

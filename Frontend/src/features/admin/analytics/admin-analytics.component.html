@@ -1,0 +1,132 @@
+<div class="space-y-8">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-textPrimary">Platform Analytics</h1>
+      <p class="text-textSecondary mt-1">Detailed growth and content performance metrics</p>
+    </div>
+    
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-textSecondary font-medium">Timeframe:</span>
+      <select
+        [ngModel]="growthDays()"
+        (ngModelChange)="growthDays.set($event); onDaysChange()"
+        class="h-10 bg-surface border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-primary"
+      >
+        <option [value]="7">Last 7 Days</option>
+        <option [value]="30">Last 30 Days</option>
+        <option [value]="90">Last 90 Days</option>
+        <option [value]="365">Last Year</option>
+      </select>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-surface rounded-global h-80 animate-pulse border border-divider p-6"></div>
+      <div class="bg-surface rounded-global h-80 animate-pulse border border-divider p-6"></div>
+      <div class="bg-surface rounded-global h-96 animate-pulse border border-divider p-6"></div>
+      <div class="bg-surface rounded-global h-96 animate-pulse border border-divider p-6"></div>
+    </div>
+  } @else {
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- User Registrations Chart -->
+      <div class="bg-surface border border-divider rounded-global p-6 flex flex-col h-80">
+        <h2 class="text-lg font-bold text-textPrimary mb-4">User Registrations</h2>
+        <div class="flex-1 w-full relative">
+          @if (growthData().userGrowth.length > 0) {
+            <app-chart [config]="userChartConfig()"></app-chart>
+          } @else {
+            <div class="w-full h-full flex items-center justify-center text-textSecondary text-sm">No data available</div>
+          }
+        </div>
+      </div>
+
+      <!-- Video Uploads Chart -->
+      <div class="bg-surface border border-divider rounded-global p-6 flex flex-col h-80">
+        <h2 class="text-lg font-bold text-textPrimary mb-4">Video Uploads</h2>
+        <div class="flex-1 w-full relative">
+          @if (growthData().videoGrowth.length > 0) {
+            <app-chart [config]="videoChartConfig()"></app-chart>
+          } @else {
+            <div class="w-full h-full flex items-center justify-center text-textSecondary text-sm">No data available</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Lists Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Top Creators -->
+      <div class="bg-surface border border-divider rounded-global p-6 lg:col-span-1">
+        <h2 class="text-lg font-bold text-textPrimary mb-4">Top Creators</h2>
+        <div class="space-y-4">
+          @for (creator of topCreators(); track creator._id; let i = $index) {
+            <div class="flex items-center gap-3 p-3 rounded hover:bg-divider/20 transition-colors border border-transparent hover:border-divider">
+              <div class="font-bold text-textSecondary w-4 text-center">{{ i + 1 }}</div>
+              <img [src]="creator.channel.avatar || 'https://ui-avatars.com/api/?name=' + creator.channel.fullName" class="w-10 h-10 rounded-full object-cover" />
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-sm truncate flex items-center gap-1">
+                  {{ creator.channel.fullName }}
+                  @if (creator.channel.isVerified) { <span class="material-symbols-rounded text-[14px] text-primary">check_circle</span> }
+                </p>
+                <p class="text-xs text-textSecondary truncate">@{{ creator.channel.username }}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-bold text-primary">{{ creator.subscriberCount | number }}</p>
+                <p class="text-[10px] text-textSecondary">Subs</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Most Viewed Videos -->
+      <div class="bg-surface border border-divider rounded-global p-6 lg:col-span-1">
+        <h2 class="text-lg font-bold text-textPrimary mb-4">Most Viewed Videos</h2>
+        <div class="space-y-4">
+          @for (video of mostViewed(); track video._id; let i = $index) {
+            <div class="flex gap-3">
+              <div class="font-bold text-textSecondary w-4 text-center mt-1">{{ i + 1 }}</div>
+              <div class="relative w-24 h-14 bg-black rounded overflow-hidden flex-shrink-0">
+                @if (video.thumbnail?.url) {
+                  <img [src]="video.thumbnail.url" class="w-full h-full object-cover" />
+                } @else {
+                  <video [src]="video.videoFile?.url" class="w-full h-full object-cover" muted></video>
+                }
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-medium text-sm line-clamp-2">{{ video.title }}</p>
+                <p class="text-xs text-textSecondary mt-1">{{ video.views | number }} views &bull; {{ (video.duration/60) | number:'1.0-0' }}:{{ video.duration%60 | number:'2.0-0' }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Categories Distribution -->
+      <div class="bg-surface border border-divider rounded-global p-6 lg:col-span-1">
+        <h2 class="text-lg font-bold text-textPrimary mb-4">Content Categories</h2>
+        <div class="space-y-4 mt-6">
+          @for (cat of categories(); track cat._id) {
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="font-medium text-textPrimary capitalize">{{ cat._id || 'Uncategorized' }}</span>
+                <span class="text-textSecondary">{{ cat.count | number }} videos</span>
+              </div>
+              <div class="w-full bg-divider rounded-full h-2 overflow-hidden">
+                <div class="bg-info h-2 rounded-full" [style.width.%]="(cat.count / maxCategoryCount()) * 100"></div>
+              </div>
+              <p class="text-right text-[10px] text-textSecondary mt-1">{{ cat.totalViews | number }} total views</p>
+            </div>
+          }
+          @if (categories().length === 0) {
+            <div class="text-center text-textSecondary py-8">No categories found</div>
+          }
+        </div>
+      </div>
+
+    </div>
+  }
+</div>

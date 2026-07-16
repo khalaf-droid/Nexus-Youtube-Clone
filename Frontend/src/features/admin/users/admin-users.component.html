@@ -1,0 +1,161 @@
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-textPrimary">Manage Users</h1>
+      <p class="text-textSecondary mt-1">View, filter, and moderate platform users</p>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="bg-surface border border-divider rounded-global p-4 flex flex-col md:flex-row gap-4">
+    <div class="flex-1 relative">
+      <span class="material-symbols-rounded absolute left-3 top-1/2 -translate-y-1/2 text-textSecondary">search</span>
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
+        placeholder="Search users by name, handle, or email..."
+        class="w-full h-10 bg-background border border-divider rounded-global pl-10 pr-4 text-sm text-textPrimary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+      />
+    </div>
+    <div class="flex gap-4">
+      <select
+        [ngModel]="filterRole()"
+        (ngModelChange)="filterRole.set($event); onFilterChange()"
+        class="h-10 bg-background border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-accent"
+      >
+        <option value="all">All Roles</option>
+        <option value="admin">Admins</option>
+        <option value="user">Users</option>
+      </select>
+      <select
+        [ngModel]="filterStatus()"
+        (ngModelChange)="filterStatus.set($event); onFilterChange()"
+        class="h-10 bg-background border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-accent"
+      >
+        <option value="all">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="suspended">Suspended</option>
+        <option value="banned">Banned</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-surface border border-divider rounded-global overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-textPrimary">
+        <thead class="bg-divider/30 text-textSecondary text-xs uppercase font-semibold">
+          <tr>
+            <th class="px-6 py-4">User</th>
+            <th class="px-6 py-4">Role</th>
+            <th class="px-6 py-4">Status</th>
+            <th class="px-6 py-4">Joined</th>
+            <th class="px-6 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-divider">
+          @if (isLoading()) {
+            @for (i of [1,2,3,4,5]; track i) {
+              <tr class="animate-pulse">
+                <td class="px-6 py-4"><div class="h-10 bg-divider rounded flex gap-3"></div></td>
+                <td class="px-6 py-4"><div class="h-5 w-16 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-5 w-20 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-5 w-24 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-8 w-24 bg-divider rounded ml-auto"></div></td>
+              </tr>
+            }
+          } @else if (users().length === 0) {
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-textSecondary">
+                <span class="material-symbols-rounded text-4xl mb-2">person_off</span>
+                <p>No users found matching your filters.</p>
+              </td>
+            </tr>
+          } @else {
+            @for (user of users(); track user._id) {
+              <tr class="hover:bg-divider/20 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <img [src]="user.avatar || 'https://ui-avatars.com/api/?name=' + user.fullName" class="w-10 h-10 rounded-full object-cover border border-divider" />
+                    <div>
+                      <p class="font-semibold text-textPrimary">{{ user.fullName }}</p>
+                      <p class="text-xs text-textSecondary">@{{ user.username }} &bull; {{ user.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  @if (user.isAdmin) {
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-accent/10 text-accent text-xs font-semibold">
+                      <span class="material-symbols-rounded text-[14px]">shield</span> Admin
+                    </span>
+                  } @else {
+                    <span class="text-textSecondary">User</span>
+                  }
+                </td>
+                <td class="px-6 py-4">
+                  @if (user.isBanned) {
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-error/10 text-error text-xs font-semibold">Banned</span>
+                  } @else if (user.isSuspended) {
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-warning/10 text-warning text-xs font-semibold">Suspended</span>
+                  } @else {
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-success/10 text-success text-xs font-semibold">Active</span>
+                  }
+                </td>
+                <td class="px-6 py-4 text-textSecondary whitespace-nowrap">
+                  {{ user.createdAt | date:'mediumDate' }}
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <button 
+                      (click)="toggleSuspend(user)"
+                      class="px-3 py-1.5 rounded text-xs font-medium border border-divider hover:bg-divider transition-colors"
+                      [class.text-warning]="!user.isSuspended"
+                      [class.text-success]="user.isSuspended"
+                    >
+                      {{ user.isSuspended ? 'Unsuspend' : 'Suspend' }}
+                    </button>
+                    <button 
+                      (click)="toggleBan(user)"
+                      class="px-3 py-1.5 rounded text-xs font-medium border border-divider hover:bg-error hover:text-white hover:border-error transition-colors"
+                      [class.bg-error]="user.isBanned"
+                      [class.text-white]="user.isBanned"
+                      [class.text-error]="!user.isBanned"
+                    >
+                      {{ user.isBanned ? 'Unban' : 'Ban' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages() > 1) {
+      <div class="border-t border-divider p-4 flex items-center justify-between">
+        <p class="text-sm text-textSecondary">
+          Page {{ currentPage() }} of {{ totalPages() }} ({{ totalCount() }} total)
+        </p>
+        <div class="flex gap-2">
+          <button
+            [disabled]="currentPage() === 1"
+            (click)="changePage(currentPage() - 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Prev
+          </button>
+          <button
+            [disabled]="currentPage() === totalPages()"
+            (click)="changePage(currentPage() + 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

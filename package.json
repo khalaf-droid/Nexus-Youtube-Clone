@@ -1,0 +1,17 @@
+{
+  "name": "youtube-clone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YouTube clone monorepo with Angular frontend and Node.js backend",
+  "scripts": {
+    "lint:frontend": "cd Frontend && npm run lint",
+    "lint:frontend:fix": "cd Frontend && npm run lint:fix",
+    "format:frontend": "cd Frontend && npm run format",
+    "format:frontend:check": "cd Frontend && npm run format:check"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.5.0",
+    "@commitlint/config-conventional": "^19.5.0",
+    "playwright": "^1.61.1"
+  }
+}

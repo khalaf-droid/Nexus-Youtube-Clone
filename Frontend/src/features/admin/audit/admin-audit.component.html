@@ -1,0 +1,185 @@
+<div class="space-y-6 relative">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-textPrimary">Audit Logs</h1>
+      <p class="text-textSecondary mt-1">Immutable ledger of all administrative actions</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-surface border border-divider rounded-global p-4 flex flex-col md:flex-row gap-4">
+    <div class="flex gap-4">
+      <select
+        [ngModel]="filterTargetType()"
+        (ngModelChange)="filterTargetType.set($event); onFilterChange()"
+        class="h-10 bg-background border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-accent min-w-[200px]"
+      >
+        <option value="">All Entities</option>
+        <option value="User">Users</option>
+        <option value="Video">Videos</option>
+        <option value="Comment">Comments</option>
+        <option value="Report">Reports</option>
+        <option value="Settings">Settings</option>
+      </select>
+      
+      <!-- We can type the action or use predefined -->
+      <input
+        type="text"
+        [ngModel]="filterAction()"
+        (ngModelChange)="filterAction.set($event); onFilterChange()"
+        placeholder="Filter by exact action (e.g., user.ban)"
+        class="h-10 bg-background border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-accent min-w-[250px]"
+      />
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-surface border border-divider rounded-global overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-textPrimary">
+        <thead class="bg-divider/30 text-textSecondary text-xs uppercase font-semibold">
+          <tr>
+            <th class="px-6 py-4">Timestamp</th>
+            <th class="px-6 py-4">Admin</th>
+            <th class="px-6 py-4">Action</th>
+            <th class="px-6 py-4">Description</th>
+            <th class="px-6 py-4 text-right">Details</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-divider">
+          @if (isLoading()) {
+            @for (i of [1,2,3,4,5]; track i) {
+              <tr class="animate-pulse">
+                <td class="px-6 py-4"><div class="h-5 w-32 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-10 w-32 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-5 w-24 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-5 w-48 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-8 w-24 bg-divider rounded ml-auto"></div></td>
+              </tr>
+            }
+          } @else if (logs().length === 0) {
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-textSecondary">
+                <span class="material-symbols-rounded text-4xl mb-2">history</span>
+                <p>No audit logs found matching your filters.</p>
+              </td>
+            </tr>
+          } @else {
+            @for (log of logs(); track log._id) {
+              <tr class="hover:bg-divider/20 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-textSecondary">
+                  {{ log.createdAt | date:'medium' }}
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-2">
+                    <img [src]="log.admin?.avatar || 'https://ui-avatars.com/api/?name=' + log.admin?.fullName" class="w-8 h-8 rounded-full object-cover" />
+                    <div>
+                      <p class="font-medium text-xs">{{ log.admin?.username || 'System' }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-divider text-textPrimary text-xs font-mono font-semibold">
+                    {{ log.action }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <p class="text-sm line-clamp-2">{{ log.description }}</p>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <button 
+                    (click)="viewDetails(log)"
+                    class="px-3 py-1.5 rounded text-xs font-medium border border-divider hover:bg-divider transition-colors"
+                  >
+                    View Details
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages() > 1) {
+      <div class="border-t border-divider p-4 flex items-center justify-between">
+        <p class="text-sm text-textSecondary">
+          Page {{ currentPage() }} of {{ totalPages() }} ({{ totalCount() }} total)
+        </p>
+        <div class="flex gap-2">
+          <button
+            [disabled]="currentPage() === 1"
+            (click)="changePage(currentPage() - 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Prev
+          </button>
+          <button
+            [disabled]="currentPage() === totalPages()"
+            (click)="changePage(currentPage() + 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Details Modal -->
+  @if (selectedLog(); as log) {
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div class="bg-surface border border-divider rounded-global w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
+        <div class="p-6 border-b border-divider flex items-center justify-between">
+          <h2 class="text-xl font-bold text-textPrimary">Audit Record Details</h2>
+          <button (click)="closeDetails()" class="p-2 hover:bg-divider rounded-full transition-colors text-textSecondary">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+        
+        <div class="p-6 overflow-y-auto space-y-6">
+          <div class="grid grid-cols-2 gap-6">
+            <div>
+              <p class="text-xs text-textSecondary uppercase font-semibold mb-1">Timestamp</p>
+              <p class="text-sm font-medium">{{ log.createdAt | date:'medium' }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-textSecondary uppercase font-semibold mb-1">Action</p>
+              <p class="text-sm font-mono font-medium">{{ log.action }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-textSecondary uppercase font-semibold mb-1">Administrator</p>
+              <div class="flex items-center gap-2 mt-1">
+                <img [src]="log.admin?.avatar || 'https://ui-avatars.com/api/?name=' + log.admin?.fullName" class="w-6 h-6 rounded-full" />
+                <p class="text-sm font-medium">@{{ log.admin?.username || 'System' }}</p>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-textSecondary uppercase font-semibold mb-1">Target Entity</p>
+              <p class="text-sm font-medium">{{ log.targetType || 'N/A' }} <span class="text-textSecondary text-xs">({{ log.targetId || 'N/A' }})</span></p>
+            </div>
+            <div>
+              <p class="text-xs text-textSecondary uppercase font-semibold mb-1">IP Address</p>
+              <p class="text-sm font-mono">{{ log.ipAddress }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-textSecondary uppercase font-semibold mb-1">User Agent</p>
+              <p class="text-xs text-textSecondary truncate" [title]="log.userAgent">{{ log.userAgent }}</p>
+            </div>
+          </div>
+          
+          <div>
+            <p class="text-xs text-textSecondary uppercase font-semibold mb-2">Description</p>
+            <p class="text-sm">{{ log.description }}</p>
+          </div>
+
+          <div>
+            <p class="text-xs text-textSecondary uppercase font-semibold mb-2">Snapshot Metadata</p>
+            <pre class="bg-background border border-divider p-4 rounded text-xs font-mono overflow-x-auto text-textSecondary">{{ formatMetadata(log.metadata) }}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

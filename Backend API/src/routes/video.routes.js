@@ -1,0 +1,41 @@
+const express = require("express");
+const verifyJWT = require("../middlewares/auth.middleware");
+const { upload } = require("../middlewares/multer.middleware");
+const {
+  getAllVideos,
+  publishVideo,
+  getVideoById,
+  updateVideo,
+  deleteVideo,
+  togglePublishStatus,
+  shareVideo,
+} = require("../controllers/video.controller");
+
+const videoRouter = express.Router();
+console.log("optional in video routes:", typeof verifyJWT.optional);
+
+//Public routes
+videoRouter.get("/", verifyJWT.optional, getAllVideos);
+
+//Share video -  public route that works with or without authentication
+videoRouter.get("/:videoId/share", shareVideo);
+
+// Get video details (optional auth to track watch history)
+videoRouter.get("/:videoId", verifyJWT.optional, getVideoById);
+
+//Protected routes
+videoRouter.use(verifyJWT);
+videoRouter.post(
+  "/",
+  upload.fields([
+    { name: "videoFile", maxCount: 1 },
+    { name: "thumbnail", maxCount: 1 },
+  ]),
+  publishVideo
+);
+
+videoRouter.patch("/:videoId", upload.single("thumbnail"), updateVideo);
+videoRouter.delete("/:videoId", deleteVideo);
+videoRouter.patch("/toggle-publish/:videoId", togglePublishStatus);
+
+module.exports = videoRouter;

@@ -1,0 +1,158 @@
+<div class="space-y-8">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-textPrimary">Platform Overview</h1>
+      <p class="text-textSecondary mt-1">High-level statistics and health of the Nexus platform</p>
+    </div>
+    <button
+      (click)="loadStats()"
+      [disabled]="isLoading()"
+      class="flex items-center gap-2 px-4 py-2 bg-surface border border-divider rounded-global hover:bg-divider transition-colors disabled:opacity-50 text-sm font-medium"
+    >
+      <span class="material-symbols-rounded text-xl" [class.animate-spin]="isLoading()">refresh</span>
+      Refresh
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="bg-error/10 text-error border border-error rounded-global p-4 flex items-center gap-3">
+      <span class="material-symbols-rounded">error</span>
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  @if (isLoading() && !stats()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      @for (i of [1,2,3,4,5,6,7,8]; track i) {
+        <div class="bg-surface rounded-global p-6 animate-pulse border border-divider">
+          <div class="w-10 h-10 bg-divider rounded-full mb-4"></div>
+          <div class="h-8 bg-divider rounded w-1/2 mb-2"></div>
+          <div class="h-4 bg-divider rounded w-3/4"></div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (stats(); as s) {
+    <!-- Users Stats -->
+    <section>
+      <h2 class="text-lg font-semibold text-textPrimary mb-4">Users & Growth</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-surface border border-divider rounded-global p-6 hover:border-primary transition-colors">
+          <div class="flex justify-between items-start">
+            <div class="w-10 h-10 bg-primary/10 text-primary rounded-global flex items-center justify-center">
+              <span class="material-symbols-rounded">group</span>
+            </div>
+            <span class="text-xs font-medium text-success bg-success/10 px-2 py-1 rounded">+{{ s.users.newThisMonth | number }} this mo</span>
+          </div>
+          <h3 class="text-3xl font-bold text-textPrimary mt-4">{{ s.users.total | number }}</h3>
+          <p class="text-textSecondary text-sm font-medium mt-1">Total Users</p>
+        </div>
+
+        <div class="bg-surface border border-divider rounded-global p-6 hover:border-accent transition-colors">
+          <div class="flex justify-between items-start">
+            <div class="w-10 h-10 bg-accent/10 text-accent rounded-global flex items-center justify-center">
+              <span class="material-symbols-rounded">person_add</span>
+            </div>
+          </div>
+          <h3 class="text-3xl font-bold text-textPrimary mt-4">{{ s.users.newToday | number }}</h3>
+          <p class="text-textSecondary text-sm font-medium mt-1">New Users Today</p>
+        </div>
+
+        <div class="bg-surface border border-divider rounded-global p-6">
+          <div class="flex justify-between items-start">
+            <div class="w-10 h-10 bg-divider text-textPrimary rounded-global flex items-center justify-center">
+              <span class="material-symbols-rounded">admin_panel_settings</span>
+            </div>
+          </div>
+          <h3 class="text-3xl font-bold text-textPrimary mt-4">{{ s.users.admins | number }}</h3>
+          <p class="text-textSecondary text-sm font-medium mt-1">Platform Admins</p>
+        </div>
+
+        <div class="bg-surface border border-divider rounded-global p-6 hover:border-error transition-colors">
+          <div class="flex justify-between items-start">
+            <div class="w-10 h-10 bg-error/10 text-error rounded-global flex items-center justify-center">
+              <span class="material-symbols-rounded">gavel</span>
+            </div>
+          </div>
+          <h3 class="text-3xl font-bold text-textPrimary mt-4">{{ s.users.banned + s.users.suspended | number }}</h3>
+          <p class="text-textSecondary text-sm font-medium mt-1">Restricted Accounts</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content Stats -->
+    <section>
+      <h2 class="text-lg font-semibold text-textPrimary mb-4">Content & Media</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-surface border border-divider rounded-global p-6 hover:border-primary transition-colors">
+          <div class="w-10 h-10 bg-primary/10 text-primary rounded-global flex items-center justify-center">
+            <span class="material-symbols-rounded">video_library</span>
+          </div>
+          <h3 class="text-3xl font-bold text-textPrimary mt-4">{{ s.videos.total | number }}</h3>
+          <p class="text-textSecondary text-sm font-medium mt-1">Total Videos</p>
+        </div>
+
+        <div class="bg-surface border border-divider rounded-global p-6 hover:border-accent transition-colors">
+          <div class="w-10 h-10 bg-accent/10 text-accent rounded-global flex items-center justify-center">
+            <span class="material-symbols-rounded">visibility</span>
+          </div>
+          <h3 class="text-3xl font-bold text-textPrimary mt-4">{{ s.videos.totalViews | number }}</h3>
+          <p class="text-textSecondary text-sm font-medium mt-1">Total Platform Views</p>
+        </div>
+
+        <div class="bg-surface border border-divider rounded-global p-6">
+          <div class="w-10 h-10 bg-info/10 text-info rounded-global flex items-center justify-center">
+            <span class="material-symbols-rounded">publish</span>
+          </div>
+          <h3 class="text-3xl font-bold text-textPrimary mt-4">{{ s.videos.newToday | number }}</h3>
+          <p class="text-textSecondary text-sm font-medium mt-1">Uploads Today</p>
+        </div>
+
+        <div class="bg-surface border border-divider rounded-global p-6 hover:border-primary transition-colors">
+          <div class="w-10 h-10 bg-primary/10 text-primary rounded-global flex items-center justify-center">
+            <span class="material-symbols-rounded">playlist_play</span>
+          </div>
+          <h3 class="text-3xl font-bold text-textPrimary mt-4">{{ s.engagement.playlists | number }}</h3>
+          <p class="text-textSecondary text-sm font-medium mt-1">Total Playlists</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Engagement Stats -->
+    <section>
+      <h2 class="text-lg font-semibold text-textPrimary mb-4">Platform Engagement</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-surface border border-divider rounded-global p-6 flex items-center justify-between">
+          <div>
+            <p class="text-textSecondary text-sm font-medium mb-1">Total Comments</p>
+            <h3 class="text-2xl font-bold text-textPrimary">{{ s.engagement.comments | number }}</h3>
+          </div>
+          <div class="w-12 h-12 bg-divider rounded-full flex items-center justify-center text-textPrimary">
+            <span class="material-symbols-rounded">forum</span>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-divider rounded-global p-6 flex items-center justify-between">
+          <div>
+            <p class="text-textSecondary text-sm font-medium mb-1">Total Likes</p>
+            <h3 class="text-2xl font-bold text-textPrimary">{{ s.engagement.likes | number }}</h3>
+          </div>
+          <div class="w-12 h-12 bg-divider rounded-full flex items-center justify-center text-textPrimary">
+            <span class="material-symbols-rounded">thumb_up</span>
+          </div>
+        </div>
+
+        <div class="bg-surface border border-divider rounded-global p-6 flex items-center justify-between">
+          <div>
+            <p class="text-textSecondary text-sm font-medium mb-1">Total Subscriptions</p>
+            <h3 class="text-2xl font-bold text-textPrimary">{{ s.engagement.subscriptions | number }}</h3>
+          </div>
+          <div class="w-12 h-12 bg-divider rounded-full flex items-center justify-center text-textPrimary">
+            <span class="material-symbols-rounded">notifications_active</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+</div>

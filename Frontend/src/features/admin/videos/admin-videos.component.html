@@ -1,0 +1,165 @@
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-textPrimary">Manage Videos</h1>
+      <p class="text-textSecondary mt-1">Review, filter, and moderate platform content</p>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="bg-surface border border-divider rounded-global p-4 flex flex-col md:flex-row gap-4">
+    <div class="flex-1 relative">
+      <span class="material-symbols-rounded absolute left-3 top-1/2 -translate-y-1/2 text-textSecondary">search</span>
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
+        placeholder="Search videos by title or tags..."
+        class="w-full h-10 bg-background border border-divider rounded-global pl-10 pr-4 text-sm text-textPrimary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+      />
+    </div>
+    <div class="flex gap-4">
+      <select
+        [ngModel]="filterPublished()"
+        (ngModelChange)="filterPublished.set($event); onFilterChange()"
+        class="h-10 bg-background border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-accent"
+      >
+        <option value="all">All Visibility</option>
+        <option value="published">Published</option>
+        <option value="unpublished">Private</option>
+      </select>
+      <select
+        [ngModel]="sortBy()"
+        (ngModelChange)="sortBy.set($event); onFilterChange()"
+        class="h-10 bg-background border border-divider rounded-global px-4 text-sm text-textPrimary focus:outline-none focus:border-accent"
+      >
+        <option value="createdAt">Date Uploaded</option>
+        <option value="views">Most Views</option>
+        <option value="duration">Duration</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-surface border border-divider rounded-global overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-textPrimary">
+        <thead class="bg-divider/30 text-textSecondary text-xs uppercase font-semibold">
+          <tr>
+            <th class="px-6 py-4">Video Details</th>
+            <th class="px-6 py-4">Owner</th>
+            <th class="px-6 py-4">Status</th>
+            <th class="px-6 py-4">Metrics</th>
+            <th class="px-6 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-divider">
+          @if (isLoading()) {
+            @for (i of [1,2,3,4,5]; track i) {
+              <tr class="animate-pulse">
+                <td class="px-6 py-4"><div class="h-16 w-32 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-10 w-32 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-5 w-20 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-8 w-24 bg-divider rounded"></div></td>
+                <td class="px-6 py-4"><div class="h-8 w-24 bg-divider rounded ml-auto"></div></td>
+              </tr>
+            }
+          } @else if (videos().length === 0) {
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-textSecondary">
+                <span class="material-symbols-rounded text-4xl mb-2">videocam_off</span>
+                <p>No videos found matching your filters.</p>
+              </td>
+            </tr>
+          } @else {
+            @for (video of videos(); track video._id) {
+              <tr class="hover:bg-divider/20 transition-colors">
+                <td class="px-6 py-4 max-w-sm">
+                  <div class="flex gap-4">
+                    <div class="relative w-32 h-18 bg-black rounded overflow-hidden flex-shrink-0">
+                      @if (video.thumbnail?.url) {
+                        <img [src]="video.thumbnail.url" class="w-full h-full object-cover" />
+                      } @else {
+                        <video [src]="video.videoFile?.url" class="w-full h-full object-cover" muted></video>
+                      }
+                      <span class="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] px-1 rounded">
+                        {{ video.duration | number:'1.0-0' }}s
+                      </span>
+                    </div>
+                    <div>
+                      <p class="font-semibold text-textPrimary line-clamp-2" [title]="video.title">{{ video.title }}</p>
+                      <p class="text-xs text-textSecondary mt-1">{{ video.createdAt | date:'mediumDate' }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-2">
+                    <img [src]="video.owner?.avatar || 'https://ui-avatars.com/api/?name=' + video.owner?.fullName" class="w-8 h-8 rounded-full object-cover" />
+                    <div>
+                      <p class="font-medium">{{ video.owner?.fullName }}</p>
+                      <p class="text-xs text-textSecondary">@{{ video.owner?.username }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  @if (video.isPublished) {
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-success/10 text-success text-xs font-semibold">Public</span>
+                  } @else {
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded bg-warning/10 text-warning text-xs font-semibold">Private</span>
+                  }
+                </td>
+                <td class="px-6 py-4">
+                  <div class="text-xs text-textSecondary space-y-1">
+                    <p><span class="font-medium text-textPrimary">{{ video.views | number }}</span> Views</p>
+                    <p><span class="font-medium text-textPrimary">{{ $any(video).commentCount | number }}</span> Comments</p>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <button 
+                      (click)="togglePrivate(video)"
+                      class="px-3 py-1.5 rounded text-xs font-medium border border-divider hover:bg-divider transition-colors"
+                    >
+                      {{ video.isPublished ? 'Force Private' : 'Force Public' }}
+                    </button>
+                    <button 
+                      (click)="deleteVideo(video)"
+                      class="px-3 py-1.5 rounded text-xs font-medium border border-divider hover:bg-error hover:text-white hover:border-error transition-colors text-error"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages() > 1) {
+      <div class="border-t border-divider p-4 flex items-center justify-between">
+        <p class="text-sm text-textSecondary">
+          Page {{ currentPage() }} of {{ totalPages() }} ({{ totalCount() }} total)
+        </p>
+        <div class="flex gap-2">
+          <button
+            [disabled]="currentPage() === 1"
+            (click)="changePage(currentPage() - 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Prev
+          </button>
+          <button
+            [disabled]="currentPage() === totalPages()"
+            (click)="changePage(currentPage() + 1)"
+            class="px-3 py-1 bg-surface border border-divider rounded hover:bg-divider disabled:opacity-50 text-sm font-medium"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

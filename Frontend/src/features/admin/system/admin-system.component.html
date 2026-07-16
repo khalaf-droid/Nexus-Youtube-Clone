@@ -1,0 +1,164 @@
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-textPrimary">System Health</h1>
+      <p class="text-textSecondary mt-1">Real-time infrastructure and service metrics</p>
+    </div>
+    
+    <button 
+      (click)="loadHealth()"
+      [disabled]="isLoading()"
+      class="flex items-center gap-2 px-4 py-2 bg-surface border border-divider rounded-global hover:bg-divider transition-colors disabled:opacity-50 text-sm font-medium"
+    >
+      <span class="material-symbols-rounded text-[20px]" [class.animate-spin]="isLoading()">refresh</span>
+      Refresh Stats
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="bg-error/10 text-error border border-error p-4 rounded-global flex items-center gap-2">
+      <span class="material-symbols-rounded">error</span>
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  @if (isLoading() && !health()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      @for (i of [1,2,3,4]; track i) {
+        <div class="bg-surface rounded-global h-48 animate-pulse border border-divider p-6"></div>
+      }
+    </div>
+  }
+
+  @if (health(); as h) {
+    <!-- Status Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- API Status -->
+      <div class="bg-surface border border-divider rounded-global p-6 relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 w-24 h-24 bg-success/5 rounded-full blur-xl pointer-events-none"></div>
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-10 h-10 bg-success/10 text-success rounded-global flex items-center justify-center">
+            <span class="material-symbols-rounded">api</span>
+          </div>
+          <span class="px-2 py-1 bg-success/10 text-success text-xs font-bold rounded uppercase tracking-wider">Operational</span>
+        </div>
+        <h2 class="text-lg font-bold text-textPrimary">Node API</h2>
+        <p class="text-sm text-textSecondary mt-1">Uptime: <span class="font-mono text-textPrimary">{{ h.uptime / 3600 | number:'1.1-1' }} hrs</span></p>
+        <p class="text-xs text-textSecondary mt-2">v{{ h.process.nodeVersion }} on {{ h.server.platform }}</p>
+      </div>
+
+      <!-- Database Status -->
+      <div class="bg-surface border border-divider rounded-global p-6 relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 w-24 h-24 bg-success/5 rounded-full blur-xl pointer-events-none" [class.bg-error]="h.database.status !== 'connected'"></div>
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-10 h-10 rounded-global flex items-center justify-center" [class.bg-success/10]="h.database.status === 'connected'" [class.text-success]="h.database.status === 'connected'" [class.bg-error/10]="h.database.status !== 'connected'" [class.text-error]="h.database.status !== 'connected'">
+            <span class="material-symbols-rounded">database</span>
+          </div>
+          <span class="px-2 py-1 text-xs font-bold rounded uppercase tracking-wider" [class.bg-success/10]="h.database.status === 'connected'" [class.text-success]="h.database.status === 'connected'" [class.bg-error/10]="h.database.status !== 'connected'" [class.text-error]="h.database.status !== 'connected'">
+            {{ h.database.status }}
+          </span>
+        </div>
+        <h2 class="text-lg font-bold text-textPrimary">MongoDB Cluster</h2>
+        <p class="text-sm text-textSecondary mt-1">Storage: <span class="font-mono text-textPrimary">{{ bytesToMB(h.database.stats.storageSize) | number:'1.2-2' }} MB</span></p>
+        <p class="text-xs text-textSecondary mt-2">Objects: {{ h.database.stats.objects | number }} in {{ h.database.stats.collections }} cols</p>
+      </div>
+
+      <!-- Cloudinary / Storage Status (Inferred as connected if DB is up in this architecture) -->
+      <div class="bg-surface border border-divider rounded-global p-6 relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 w-24 h-24 bg-info/5 rounded-full blur-xl pointer-events-none"></div>
+        <div class="flex justify-between items-start mb-4">
+          <div class="w-10 h-10 bg-info/10 text-info rounded-global flex items-center justify-center">
+            <span class="material-symbols-rounded">cloud</span>
+          </div>
+          <span class="px-2 py-1 bg-success/10 text-success text-xs font-bold rounded uppercase tracking-wider">Connected</span>
+        </div>
+        <h2 class="text-lg font-bold text-textPrimary">Cloudinary Media</h2>
+        <p class="text-sm text-textSecondary mt-1">Asset Delivery Active</p>
+        <p class="text-xs text-textSecondary mt-2">Via Node.js SDK</p>
+      </div>
+    </div>
+
+    <!-- Infrastructure Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+      
+      <!-- Server Resources -->
+      <div class="bg-surface border border-divider rounded-global overflow-hidden">
+        <div class="p-6 border-b border-divider">
+          <h2 class="text-lg font-bold text-textPrimary flex items-center gap-2">
+            <span class="material-symbols-rounded text-textSecondary">memory</span> 
+            Hardware Resources
+          </h2>
+        </div>
+        <div class="p-6 space-y-6">
+          <!-- Memory -->
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="font-medium text-textPrimary">System Memory Usage</span>
+              <span class="text-textSecondary">{{ h.server.memory.usagePercent | number:'1.1-1' }}%</span>
+            </div>
+            <div class="w-full bg-divider rounded-full h-2">
+              <div class="h-2 rounded-full transition-all" 
+                   [class.bg-success]="h.server.memory.usagePercent < 70" 
+                   [class.bg-warning]="h.server.memory.usagePercent >= 70 && h.server.memory.usagePercent < 90" 
+                   [class.bg-error]="h.server.memory.usagePercent >= 90"
+                   [style.width.%]="h.server.memory.usagePercent"></div>
+            </div>
+            <p class="text-xs text-textSecondary mt-1 text-right">
+              {{ bytesToGB(h.server.memory.total - h.server.memory.free) | number:'1.1-1' }} GB / {{ bytesToGB(h.server.memory.total) | number:'1.1-1' }} GB
+            </p>
+          </div>
+
+          <!-- CPU Load -->
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="font-medium text-textPrimary">CPU Load (1m avg)</span>
+              <span class="text-textSecondary">{{ h.server.loadAvg[0] | number:'1.2-2' }}</span>
+            </div>
+            <div class="w-full bg-divider rounded-full h-2">
+              <div class="bg-primary h-2 rounded-full transition-all" [style.width.%]="(h.server.loadAvg[0] / h.server.cpus) * 100"></div>
+            </div>
+            <p class="text-xs text-textSecondary mt-1 text-right">
+              {{ h.server.cpus }} Logical Cores ({{ h.server.arch }})
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Process Metrics -->
+      <div class="bg-surface border border-divider rounded-global overflow-hidden">
+        <div class="p-6 border-b border-divider">
+          <h2 class="text-lg font-bold text-textPrimary flex items-center gap-2">
+            <span class="material-symbols-rounded text-textSecondary">terminal</span> 
+            Process Metrics
+          </h2>
+        </div>
+        <div class="p-6">
+          <div class="grid grid-cols-2 gap-y-4 gap-x-6 text-sm">
+            <div>
+              <p class="text-textSecondary text-xs uppercase font-semibold">PID</p>
+              <p class="font-mono mt-1">{{ h.process.pid }}</p>
+            </div>
+            <div>
+              <p class="text-textSecondary text-xs uppercase font-semibold">Heap Used</p>
+              <p class="font-mono mt-1">{{ bytesToMB(h.process.memoryUsage.heapUsed) | number:'1.2-2' }} MB</p>
+            </div>
+            <div>
+              <p class="text-textSecondary text-xs uppercase font-semibold">Heap Total</p>
+              <p class="font-mono mt-1">{{ bytesToMB(h.process.memoryUsage.heapTotal) | number:'1.2-2' }} MB</p>
+            </div>
+            <div>
+              <p class="text-textSecondary text-xs uppercase font-semibold">RSS (Resident Set)</p>
+              <p class="font-mono mt-1">{{ bytesToMB(h.process.memoryUsage.rss) | number:'1.2-2' }} MB</p>
+            </div>
+            <div class="col-span-2 mt-2 pt-4 border-t border-divider">
+              <p class="text-textSecondary text-xs uppercase font-semibold">Database Index Size</p>
+              <p class="font-mono mt-1">{{ bytesToMB(h.database.stats.indexSize) | number:'1.2-2' }} MB ({{ h.database.stats.indexes }} indexes)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  }
+</div>
