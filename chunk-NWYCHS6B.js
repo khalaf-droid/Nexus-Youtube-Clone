@@ -1,0 +1,1 @@
+import{$a as e}from"./chunk-SEIP3SMX.js";var p=(()=>{class t{transform(r){return r==null?"0":r>=1e6?`${(r/1e6).toFixed(1).replace(/\.0$/,"")}M`:r>=1e3?`${(r/1e3).toFixed(1).replace(/\.0$/,"")}K`:String(r)}static \u0275fac=function(i){return new(i||t)};static \u0275pipe=e({name:"compactNumber",type:t,pure:!0})}return t})();export{p as a};
